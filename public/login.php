@@ -5,7 +5,7 @@ require_once __DIR__ . "../../utilities/auth.php";
 auth();
 $email = '';
 $password = '';
-$_SESSION["name"]="test";
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = $_POST['email'] ?? '';
     $password = $_POST['password'] ?? '';
