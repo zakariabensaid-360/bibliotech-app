@@ -1,5 +1,5 @@
 <?php
-
+require_once __DIR__ . "../../../utilities/redirect.php";
 function books(Books $book): void
 {
   ob_start();
@@ -9,15 +9,20 @@ function books(Books $book): void
   $totalBooks = count($books);
 
 
-  if($_SERVER["REQUEST_METHOD"]  === "POST") {
+  if($_SERVER["REQUEST_METHOD"]  === "POST" || $_SERVER["REQUEST_METHOD"]  === "GET"  ) {
+    $action = $_POST["action"] ?? "";
+    if($action == "delete-book") {
     $id = $_POST["id"];
     $status =  $book->delete($id);
-    if($status["ok"]) {
-      echo "<script>alert('deleted the book'); location.reload();</script>";
-    } 
+    redirect("dashboard.php?route=books");
+    }
+
+    if($action == "search-book") {
+      echo "test";
+    }
   }
 ?>
-  <div class="w-full p-6 md:p-8 bg-slate-50 text-slate-900 overflow-y-auto flex-1">
+<div class="w-full p-6 md:p-8 bg-slate-50 text-slate-900 overflow-y-auto">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
       <div>
         <h1 class="text-2xl font-bold tracking-tight text-slate-900">All Books</h1>
@@ -27,6 +32,38 @@ function books(Books $book): void
         <?= $totalBooks ?> <?= $totalBooks === 1 ? 'Title' : 'Titles' ?>
       </span>
     </div>
+
+    <form method="GET" action="dashboard.php" class="bg-white rounded-xl border border-slate-200 p-4 mb-6 shadow-sm flex flex-col sm:flex-row gap-3">
+      <input type="hidden" name="action" value="books">
+
+      <input
+        type="text"
+        name="q"
+        value="<?= htmlspecialchars($searchQuery ?? '', ENT_QUOTES, 'UTF-8') ?>"
+        placeholder="Search by title..."
+        class="flex-1 rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900"
+      />
+
+      <select
+        name="author"
+        aria-label="Filter by author"
+        class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 sm:w-52"
+      >
+        <option value="">All authors</option>
+        <?php foreach ($authors ?? [] as $author): ?>
+          <option value="<?= htmlspecialchars((string) $author, ENT_QUOTES, 'UTF-8') ?>" <?= ($selectedAuthor ?? '') === $author ? 'selected' : '' ?>>
+            <?= htmlspecialchars((string) $author, ENT_QUOTES, 'UTF-8') ?>
+          </option>
+        <?php endforeach; ?>
+      </select>
+
+      <button
+        type="submit"
+        class="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+      >
+        Filter
+      </button>
+    </form>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       <?php foreach ($books as $book): ?>
@@ -72,6 +109,7 @@ function books(Books $book): void
                 method="POST"
                 class="flex-1"
                 onsubmit="return confirm('Delete this book?');">
+                <input type="hidden" name="action" value="delete-book" />
                 <input type="hidden" name="id" value="<?= (int) $book->id ?>">
                 <button
                   type="submit"
