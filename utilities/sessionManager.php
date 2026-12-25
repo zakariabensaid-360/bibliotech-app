@@ -9,15 +9,19 @@ function createSession($name, $value)
 }
 
 
-function deleteSession($name)
+function deleteSession($name = null)
 {
-    unset($_SESSION[$name]);
+    if ($name == null) {
+        session_destroy();
+    } else {
+        unset($_SESSION[$name]);
+    }
 }
 
 
 function getSession($name)
 {
-    if ($_SESSION[$name] == null) {
+    if (isset($_SESSION[$name]) == false) {
         throw new Error("failed to get " . $name);
     };
 
