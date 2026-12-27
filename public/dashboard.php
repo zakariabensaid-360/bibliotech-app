@@ -14,6 +14,7 @@ include_once __DIR__ . "../../components/dashboard/addbook.php";
 include_once __DIR__ . "../../components/dashboard/updatebook.php";
 include_once __DIR__ . "../../components/dashboard/loans.php";
 include_once __DIR__ . "../../components/dashboard/memberslist.php";
+include_once __DIR__ . "../../components/dashboard/searchbook.php";
 
 auth();
 $stats = new Stats($db);
@@ -46,6 +47,9 @@ function renderDashboardPages($book, $categorie, $stats, $loans, $member)
             case 'memberslist':
                 memberslist($member);
                 break;
+            case 'searchbook':
+                searchbook($book);
+                break;
             default:
                 notfound();
                 break;
@@ -59,6 +63,7 @@ function renderDashboardPages($book, $categorie, $stats, $loans, $member)
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

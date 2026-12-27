@@ -133,4 +133,25 @@ class Books
             ];
         }
     }
+
+    public function search($q) {
+        try {
+            $sql = "SELECT * FROM books WHERE LOWER(title) LIKE LOWER(:q)";
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([
+                ":q" => "%" . $q . "%"
+            ]);
+
+            return [
+                "ok" => true,
+                "data" => $stmt->fetchAll(PDO::FETCH_ASSOC)
+            ];
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            return [
+                "ok" => false,
+                "message" => $e->getMessage()
+            ];
+        }
+    }
 }
