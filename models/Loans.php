@@ -28,6 +28,26 @@ class Loans
         }
     }
 
+    
+    public function getAllDvdLoans()
+    {
+        try {
+            $sql = "select ready.id, members.first_name, members.last_name, books.title, ready.realase_date as taken_at, ready.return_date from ready join members on members.id = ready.member_id join books on books.id = ready.book_id where books.type = 'dvd'";
+            $stmt = $this->db->query($sql);
+
+            return [
+                "ok" => true,
+                "data" => $stmt->fetchAll(PDO::FETCH_ASSOC)
+            ];
+        } catch (PDOException $e) {
+            error_log($e->getMessage());
+            return [
+                "ok" => false,
+                "message" => "an error durning getting all the loans"
+            ];
+        }
+    }
+
     public function createLoan($memberID, $bookID, $realase_date, $return_date)
     {
         try {
