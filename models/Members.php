@@ -1,6 +1,7 @@
 <?php
 
-class Members {
+
+class Members  {
     private $db = null;
     public function __construct(PDO $db)
     {
@@ -21,7 +22,7 @@ class Members {
 
     public function validate($email, $password) {
         try {
-            $sql = "select password, first_name, last_name, email from members where email = :email";
+            $sql = "select password, role, first_name, last_name, email from members where email = :email";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([":email" => $email]);
             $data = $stmt->fetch(PDO::FETCH_ASSOC);
