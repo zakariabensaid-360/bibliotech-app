@@ -1,9 +1,9 @@
 <?php
-
 declare(strict_types=1);
-class Books
+require_once __DIR__ . "../../models/Items.php";
+
+class Books extends Items
 {
-    private $db = null;
 
     public function __construct(PDO $db)
     {
@@ -20,8 +20,8 @@ class Books
     ) {
         try {
 
-            $sql = 'INSERT INTO books (title, author, isbn, realase_date, copies_number)
-                VALUES (:title, :author, :isbn, :release_date, :copies_number);
+            $sql = 'INSERT INTO books (title, author, isbn, realase_date, type, copies_number)
+                VALUES (:title, :author, :isbn, :release_date, :type, :copies_number);
                 ';
 
             $stmt = $this->db->prepare($sql);
@@ -30,6 +30,7 @@ class Books
                 ':author'        => $author,
                 ':isbn'          => $isbn,
                 ':release_date'  => $releaseDate,
+                ':type' => "book",
                 ':copies_number' => $copiesNumber,
             ]);
 
@@ -113,7 +114,7 @@ class Books
     public function getAll(): array
     {
         try {
-            $sql = "SELECT * FROM books ORDER BY id DESC";
+            $sql = "SELECT * FROM books where type = 'book' or type is NULL ORDER BY id DESC";
 
             $stmt = $this->db->prepare($sql);
             $stmt->execute();
@@ -136,7 +137,10 @@ class Books
 
     public function search($q) {
         try {
-            $sql = "SELECT * FROM books WHERE LOWER(title) LIKE LOWER(:q)";
+            $sql = "SELECT * 
+FROM books 
+WHERE LOWER(title) LIKE LOWER(:q) 
+  AND (type = 'book' OR type IS NULL);";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([
                 ":q" => "%" . $q . "%"
