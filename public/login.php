@@ -1,10 +1,10 @@
 <?php
 require_once __DIR__ . '/../utilities/redirect.php';
 require_once __DIR__ . "../../utilities/sessionManager.php";
-require_once __DIR__ . "../../utilities/auth.php";
+require_once __DIR__ . "../../utilities/authentication.php";
 require_once __DIR__ . "../../models/Members.php";
 require_once __DIR__ . "../../config/db.php";
-auth();
+authentication();
 $email = '';
 $password = '';
 
@@ -18,6 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     createSession("password", $res["data"]["password"]);
     createSession("first_name", $res["data"]["first_name"]);
     createSession("last_name", $res["data"]["last_name"]);
+    createSession("role", $res["data"]["role"]);
     redirect("dashboard.php");
   } catch (\Throwable $th) {
     echo "password not correct or user dont exists";
